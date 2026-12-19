@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE WORLD NEVER STOPS — Every second, something changes on Earth.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --void: #000000;
+      --deep-space: #030712;
+      --glass: rgba(7, 13, 25, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: var(--void);
+      color: var(--text);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Fullscreen Cinematic Canvas Stage */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #000;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #starfield-canvas { z-index: 1; }
+    #globe-canvas     { z-index: 2; }
+    #overlay-canvas   { z-index: 3; pointer-events: none; }
+
+    /* Anamorphic Vignette & Subtle Film Grain */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.86) 100%);
+    }
+
+    .letterbox-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4.5vh;
+      background: #000;
+      z-index: 25;
+      pointer-events: none;
+      border-color: rgba(255,255,255,0.05);
+      transition: height 0.8s ease;
+    }
+    .letterbox-top { top: 0; border-bottom-width: 1px; border-bottom-style: solid; }
+    .letterbox-bottom { bottom: 0; border-top-width: 1px; border-top-style: solid; }
+
+    /* Opening Genesis Point */
+    .genesis-spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      transform: translate(-50%, -50%) scale(0);
+      box-shadow: 0 0 24px 8px rgba(56, 189, 248, 0.9), 0 0 80px 28px rgba(56, 189, 248, 0.45);
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Masthead & Countdown Clock */
+    .top-hud {
+      position: absolute;
+      top: 6vh;
+      left: 4vw;
+      right: 4vw;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .top-hud.visible { opacity: 1; }
+
+    .brand-block .eyebrow {
+      font-size: clamp(9px, 1vw, 11px);
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .brand-block .title {
+      margin-top: 4px;
+      font-size: clamp(14px, 1.8vw, 22px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #fff;
+    }
+
+    .countdown-block {
+      text-align: right;
+    }
+    .countdown-label {
+      font-size: clamp(9px, 0.95vw, 11px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .countdown-val {
+      font-family: var(--font-mono);
+      font-size: clamp(26px, 3.8vw, 50px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.38);
+    }
+    .countdown-sub {
+      font-size: clamp(9px, 0.9vw, 11px);
+      color: var(--amber);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Center Dramatic Typography (Acts 1 & 7) */
+    .center-statement {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(88vw, 900px);
+      text-align: center;
+      z-index: 22;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .center-statement.visible {
+      opacity: 1;
+    }
+    .center-statement .hero-quote {
+      font-size: clamp(20px, 3.4vw, 46px);
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      line-height: 1.26;
+      text-transform: uppercase;
+      text-shadow: 0 6px 36px rgba(0, 0, 0, 0.95);
+    }
+    .center-statement .hero-quote strong {
+      font-weight: 700;
+      color: #fff;
+    }
+    .center-statement .hero-accent {
+      display: block;
+      margin-top: 12px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(18px, 2.5vw, 34px);
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+    }
+
+    /* Floating Telemetry Panels (Acts 2 - 6) */
+    .scene-hud {
+      position: absolute;
+      left: 4vw;
+      bottom: 14.5vh;
+      width: min(92vw, 430px);
+      z-index: 21;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scene-hud.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .chapter-tag::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .chapter-heading {
+      font-size: clamp(20px, 2.5vw, 32px);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+    }
+
+    .metric-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .metric-stack.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-left: 3px solid var(--accent-color, var(--cyan));
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .metric-name {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: clamp(19px, 2.3vw, 28px);
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-rate {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--accent-color, var(--cyan));
+      font-weight: 500;
+    }
+
+    /* Act 5 Nature Visual Panel (Forest + Ocean Waves) */
+    .nature-visual-card {
+      margin-top: 10px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      overflow: hidden;
+      display: none;
+    }
+    .nature-visual-card.active { display: block; }
+
+    .nature-svg {
+      width: 100%;
+      height: 86px;
+      display: block;
+    }
+
+    /* Act 7 Final Summary Grid */
+    .finale-panel {
+      position: absolute;
+      inset: 8vh 4vw 13vh 4vw;
+      z-index: 23;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    .finale-panel.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .finale-headline {
+      text-align: center;
+      max-width: 820px;
+    }
+    .finale-headline h2 {
+      font-size: clamp(20px, 3vw, 40px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      line-height: 1.22;
+      text-transform: uppercase;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.95);
+    }
+    .finale-headline p {
+      margin-top: 8px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(18px, 2.2vw, 28px);
+      color: var(--amber);
+    }
+
+    .finale-grid {
+      width: min(960px, 100%);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .finale-tile {
+      background: rgba(7, 13, 25, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .finale-tile .f-lbl {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .finale-tile .f-val {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: clamp(15px, 1.7vw, 22px);
+      font-weight: 700;
+      color: #fff;
+    }
+    .finale-tile .f-sub {
+      font-size: 10px;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    /* Documentary Narration Caption */
+    .caption-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 11.5vh;
+      transform: translateX(-50%);
+      z-index: 24;
+      width: min(88vw, 720px);
+      text-align: center;
+      pointer-events: none;
+    }
+    .caption-pill {
+      display: inline-block;
+      padding: 7px 16px;
+      border-radius: 6px;
+      background: rgba(2, 6, 14, 0.76);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      font-size: clamp(11px, 1.2vw, 15px);
+      line-height: 1.42;
+      color: #e2e8f0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .caption-pill.visible { opacity: 1; }
+
+    /* Initial Splash Overlay */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at center, rgba(6, 14, 28, 0.86) 0%, #000000 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-kicker {
+      font-size: 11px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .splash-title {
+      font-size: clamp(30px, 5.4vw, 72px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1.08;
+      color: #fff;
+    }
+
+    .splash-sub {
+      margin-top: 12px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(18px, 2.4vw, 30px);
+      color: #cbd5e1;
+    }
+
+    .splash-note {
+      margin-top: 16px;
+      max-width: 520px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .primary-cta {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.85));
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.28);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .primary-cta:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 54px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Bottom Controls & 60s Timeline */
+    .transport-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 35;
+      width: min(94vw, 760px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 7px 14px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.75);
+    }
+
+    .t-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .t-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .t-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .timeline-track {
+      position: relative;
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .timeline-progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber), var(--emerald));
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+
+    .t-clock {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: center;
+    }
+
+    /* Methodology & Sources Modal */
+    .sources-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sources-modal.open { display: flex; }
+    .sources-card {
+      width: min(680px, 100%);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #070d19;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 22px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .sources-card h3 {
+      font-size: 17px;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+    .sources-card ul {
+      padding-left: 18px;
+      margin: 10px 0 14px 0;
+    }
+    .sources-card li { margin-bottom: 8px; }
+    .sources-card strong { color: var(--cyan); }
+
+    /* Estimate Disclaimer Badge */
+    .estimate-footnote {
+      position: absolute;
+      right: 4vw;
+      bottom: 6.5vh;
+      z-index: 20;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.72);
+      pointer-events: none;
+    }
+
+    /* Responsive Android Mobile Adjustments */
+    @media (max-width: 768px) {
+      .letterbox-bar { height: 2.5vh; }
+      .top-hud { top: 3.5vh; left: 4vw; right: 4vw; }
+      .scene-hud {
+        left: 4vw;
+        right: 4vw;
+        width: auto;
+        bottom: 12vh;
+      }
+      .caption-bar {
+        bottom: 8.5vh;
+        width: 92vw;
+      }
+      .finale-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .finale-panel {
+        inset: 5vh 4vw 11vh 4vw;
+        justify-content: flex-end;
+        padding-bottom: 8px;
+      }
+      .estimate-footnote { display: none; }
+      .transport-bar {
+        padding: 6px 10px;
+        gap: 6px;
+        bottom: 8px;
+      }
+      .t-btn { padding: 5px 9px; font-size: 10px; }
+      .t-clock { min-width: 60px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="starfield-canvas"></canvas>
+  <canvas id="globe-canvas"></canvas>
+  <canvas id="overlay-canvas"></canvas>
+  <div class="vignette"></div>
+
+  <div class="letterbox-bar letterbox-top"></div>
+  <div class="letterbox-bar letterbox-bottom"></div>
+
+  <div class="genesis-spark" id="genesis-spark"></div>
+
+  <!-- Top Broadcast HUD -->
+  <div class="top-hud" id="top-hud">
+    <div class="brand-block">
+      <div class="eyebrow">60-SECOND PLANETARY OBSERVATION</div>
+      <div class="title">THE WORLD NEVER STOPS</div>
+    </div>
+    <div class="countdown-block">
+      <div class="countdown-label">SECONDS REMAINING</div>
+      <div class="countdown-val" id="countdown-val">60.0</div>
+      <div class="countdown-sub" id="act-indicator">ACT I • GENESIS</div>
+    </div>
+  </div>
+
+  <!-- Opening Hero Statement -->
+  <div class="center-statement" id="opening-statement">
+    <div class="hero-quote">
+      RIGHT NOW, <strong>8 BILLION+ PEOPLE</strong><br/>ARE LIVING THEIR LIVES.
+    </div>
+    <span class="hero-accent">Every second, something changes on Earth.</span>
+  </div>
+
+  <!-- Dynamic Scene Telemetry HUD (Acts 2 to 6) -->
+  <div class="scene-hud" id="scene-hud">
+    <div class="chapter-tag" id="chapter-tag">CHAPTER 01</div>
+    <h2 class="chapter-heading" id="chapter-heading">Humanity in Motion</h2>
+    <div class="metric-stack" id="metric-stack"></div>
+
+    <!-- Nature Illustration Panel (Active in Act 5) -->
+    <div class="nature-visual-card" id="nature-visual-card">
+      <svg class="nature-svg" viewBox="0 0 380 86" preserveAspectRatio="none">
+        <!-- Ocean Waves Background -->
+        <path id="wave-back" d="" fill="rgba(45, 212, 191, 0.16)" />
+        <path id="wave-front" d="" fill="rgba(56, 189, 248, 0.28)" />
+        <!-- Forest Canopy Silhouette -->
+        <g id="forest-trees"></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Act 7 Final Summary View -->
+  <div class="finale-panel" id="finale-panel">
+    <div class="finale-headline">
+      <h2>60 SECONDS HAVE PASSED.<br/>MILLIONS OF STORIES HAVE HAPPENED.</h2>
+      <p>And the world never stopped.</p>
+    </div>
+    <div class="finale-grid" id="finale-grid"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button class="primary-cta" id="btn-finale-replay" style="margin-top:4px; padding:11px 24px;">↻ Watch Again</button>
+      <button class="t-btn" id="btn-finale-sources" style="padding:11px 18px;">Sources & Methodology</button>
+    </div>
+  </div>
+
+  <!-- Synchronized Caption Bar -->
+  <div class="caption-bar">
+    <div class="caption-pill" id="caption-pill"></div>
+  </div>
+
+  <div class="estimate-footnote">All real-time counters reflect illustrative per-second statistical estimates (UN, FAO, Domo, Global Carbon Project, UNCTAD/IMF).</div>
+
+  <!-- Opening Splash -->
+  <div class="splash-screen" id="splash-screen">
+    <div class="splash-kicker">INTERACTIVE DOCUMENTARY EXPERIENCE</div>
+    <h1 class="splash-title">THE WORLD NEVER STOPS</h1>
+    <div class="splash-sub">Every second, something changes on Earth.</div>
+    <p class="splash-note">A 60-second real-time visualization of global human life, digital connectivity, planetary movement, nature, and trade—built from published annual statistical rates.</p>
+    <button class="primary-cta" id="btn-begin">▶ Begin Experience (60s)</button>
+  </div>
+
+  <!-- Bottom 60s Transport Bar -->
+  <div class="transport-bar">
+    <button class="t-btn active" id="btn-play">▶ Play</button>
+    <button class="t-btn" id="btn-replay">↻</button>
+    <div class="timeline-track" id="timeline-track" title="Seek timeline">
+      <div class="timeline-progress" id="timeline-progress"></div>
+    </div>
+    <div class="t-clock" id="t-clock">00:00 / 01:00</div>
+    <button class="t-btn active" id="btn-sound">Sound On</button>
+    <button class="t-btn" id="btn-sources">Sources</button>
+  </div>
+</div>
+
+<!-- Sources & Methodology Modal -->
+<div class="sources-modal" id="sources-modal">
+  <div class="sources-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3>Sources & Statistical Methodology</h3>
+      <button class="t-btn" id="btn-close-sources">Close</button>
+    </div>
+    <p><strong>Important Note:</strong> No centralized system measures every birth, search, or tree cut across Earth in true real time. All counters in this 60-second experience are <em>illustrative statistical simulations</em> derived by dividing authoritative annual or daily global estimates by seconds in a year or day.</p>
+    <ul>
+      <li><strong>Population (UN World Population Prospects 2024 / 2026 est.):</strong> ~8.33 billion global population; ~132.5 million annual births (~4.20/sec) and ~63.6 million annual deaths (~2.02/sec), yielding ~2.18 net people added per second.</li>
+      <li><strong>Digital Activity (Domo "Data Never Sleeps", Semrush/Google, Meta & Industry Reports 2025):</strong> ~9.5M Google searches/min (~158,300/sec); ~150B daily WhatsApp + SMS messages (~1,736,000/sec); ~333B daily emails (~3,854,000/sec); ~170M+ combined YouTube & short-form video plays/min (~2,840,000/sec).</li>
+      <li><strong>Aviation & Maritime Movement (IATA / Flightradar24 / UNCTAD):</strong> ~100,000+ commercial flights daily (~1.2 takeoffs/sec, ~11,500 airborne at any moment) and ~55,000+ merchant vessels carrying ~80–90% of global merchandise volume.</li>
+      <li><strong>Nature & Climate (Nature / Crowther et al., UN FAO FRA 2025, Global Carbon Project 2025):</strong> ~15 billion trees cut annually (~475 trees/sec); ~10.9 million hectares of annual deforestation (~0.346 ha/sec); ~38.1 billion tonnes of annual fossil CO₂ emissions (~1,208 tonnes/sec); ~173,000 TW continuous solar irradiance intercepted by Earth.</li>
+      <li><strong>Global Economy (UNCTAD Global Trade Update 2025/2026, IMF WEO 2026):</strong> ~$35.6T+ annual global trade in goods & services (~$1,129,000/sec) and ~$117T estimated global nominal GDP (~$3,710,000/sec).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DURATION = 60.0;
+
+  // =========================================================================
+  // 1. ILLUSTRATIVE PER-SECOND STATISTICAL RATES (SOURCED ANNUAL AVERAGES)
+  // =========================================================================
+  const RATES = {
+    births:      4.20,       // ~132.5M / yr (UN WPP)
+    deaths:      2.02,       // ~63.6M / yr (UN WPP)
+    netPop:      2.18,       // ~68.9M / yr
+    searches:    158300,     // ~9.5M / min (Google / Semrush est.)
+    messages:    1736000,    // ~150B / day (WhatsApp + SMS est.)
+    emails:      3854000,    // ~333B / day (Exploding Topics / Radicati)
+    videos:      2840000,    // ~170M / min (YouTube + short-form video est.)
+    takeoffs:    1.22,       // ~105k flights / day
+    passengers:  142,        // ~4.5B annual air passengers
+    treesCut:    475,        // ~15B / yr (Crowther et al., Nature)
+    co2Tonnes:   1208,       // ~38.1B tonnes fossil CO2 / yr (GCP 2025)
+    tradeUsd:    1129000,    // ~$35.6T / yr (UNCTAD)
+    gdpUsd:      3710000     // ~$117T / yr (IMF WEO)
+  };
+
+  // =========================================================================
+  // 2. GEOGRAPHIC CONTINENT POLYGONS & MAJOR CITIES (FOR PROCEDURAL EARTH)
+  // =========================================================================
+  const CONTINENTS = [
+    // North America
+    [[-168,66],[-162,55],[-140,60],[-125,49],[-122,37],[-117,32],[-110,23],[-97,26],[-90,21],[-84,10],[-78,9],[-83,15],[-88,21],[-82,25],[-81,31],[-75,35],[-70,42],[-60,46],[-55,52],[-65,60],[-80,63],[-95,69],[-125,71],[-156,71]],
+    // Greenland
+    [[-52,60],[-42,60],[-22,70],[-18,81],[-45,83],[-68,77],[-55,68]],
+    // South America
+    [[-78,9],[-72,12],[-61,10],[-50,1],[-35,-6],[-38,-14],[-41,-22],[-48,-28],[-54,-34],[-63,-41],[-67,-54],[-74,-53],[-75,-42],[-71,-30],[-70,-18],[-77,-12],[-81,-5]],
+    // Europe + Scandinavia + UK
+    [[-9,37],[-9,43],[-2,44],[-4,48],[2,51],[8,54],[8,58],[5,61],[14,68],[28,71],[42,68],[60,68],[60,50],[45,45],[36,45],[29,41],[24,38],[16,38],[12,44],[5,43],[0,39],[-5,36]],
+    [[-6,50],[-5,58],[-1,58],[1,52],[-2,50]], // Great Britain
+    // Africa
+    [[-17,15],[-16,28],[-6,36],[10,37],[20,32],[32,31],[39,21],[43,12],[51,12],[45,2],[40,-10],[35,-24],[28,-33],[18,-35],[14,-22],[12,-6],[9,4],[2,6],[-8,5],[-15,11]],
+    // Madagascar
+    [[44,-25],[47,-25],[50,-15],[49,-12],[44,-18]],
+    // Asia + India + SE Asia
+    [[29,41],[45,45],[60,50],[60,68],[95,74],[135,71],[175,66],[162,55],[142,54],[135,44],[128,35],[122,40],[121,31],[114,22],[108,16],[105,9],[100,14],[97,16],[90,22],[85,19],[80,13],[77,8],[72,20],[68,24],[60,25],[50,29],[36,30],[35,36]],
+    // Japan
+    [[130,31],[136,34],[141,38],[145,44],[140,42],[135,36]],
+    // Indonesia / Maritime SE Asia
+    [[96,5],[105,-6],[114,-8],[107,-2]],
+    [[110,1],[118,5],[118,-3],[111,-3]],
+    // Australia + NZ
+    [[114,-22],[122,-17],[131,-12],[136,-15],[142,-11],[149,-20],[153,-28],[150,-37],[141,-38],[132,-32],[122,-34],[115,-34]],
+    [[167,-46],[174,-41],[178,-37],[173,-35],[170,-42]],
+    // Antarctica strip
+    [[-180,-72],[-120,-74],[-60,-65],[0,-70],[60,-68],[120,-67],[180,-72],[180,-90],[-180,-90]]
+  ];
+
+  // Global Cities [lon, lat, name, weight]
+  const HUBS = [
+    [-74.0, 40.7, 'New York', 1.0],
+    [-118.2, 34.0, 'Los Angeles', 0.85],
+    [-46.6, -23.5, 'São Paulo', 0.85],
+    [-0.1, 51.5, 'London', 1.0],
+    [2.3, 48.8, 'Paris', 0.85],
+    [8.7, 50.1, 'Frankfurt', 0.8],
+    [31.2, 30.0, 'Cairo', 0.75],
+    [3.4, 6.5, 'Lagos', 0.7],
+    [28.0, -26.2, 'Johannesburg', 0.7],
+    [55.3, 25.2, 'Dubai', 0.9],
+    [72.9, 19.1, 'Mumbai', 0.95],
+    [77.2, 28.6, 'Delhi', 0.9],
+    [103.8, 1.3, 'Singapore', 0.95],
+    [114.2, 22.3, 'Hong Kong', 0.9],
+    [121.5, 31.2, 'Shanghai', 0.95],
+    [139.7, 35.7, 'Tokyo', 1.0],
+    [151.2, -33.9, 'Sydney', 0.75],
+    [-99.1, 19.4, 'Mexico City', 0.75]
+  ];
+
+  // Global Flight & Trade Arcs [hubIndexA, hubIndexB]
+  const FLIGHT_PAIRS = [
+    [0, 3], [0, 1], [0, 2], [3, 9], [3, 10], [9, 12],
+    [12, 15], [13, 1], [4, 6], [5, 14], [10, 12], [12, 16], [8, 3], [17, 0]
+  ];
+  const TRADE_PAIRS = [
+    [0, 3], [3, 5], [5, 13], [13, 15], [14, 12], [12, 9], [9, 10], [10, 3], [0, 15], [2, 3]
+  ];
+
+  // =========================================================================
+  // 3. PROCEDURAL SATELLITE EARTH TEXTURE GENERATOR (ZERO EXTERNAL ASSETS)
+  // =========================================================================
+  function createEarthTextures() {
+    const W = 1024, H = 512;
+
+    function lonX(lon) { return ((lon + 180) / 360) * W; }
+    function latY(lat) { return ((90 - lat) / 180) * H; }
+
+    function drawPoly(ctx, poly) {
+      ctx.beginPath();
+      poly.forEach(([lon, lat], i) => {
+        const x = lonX(lon), y = latY(lat);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+    }
+
+    // A. Day Satellite Texture
+    const dayCanvas = document.createElement('canvas');
+    dayCanvas.width = W; dayCanvas.height = H;
+    const dCtx = dayCanvas.getContext('2d');
+
+    const oceanGrad = dCtx.createLinearGradient(0, 0, 0, H);
+    oceanGrad.addColorStop(0, '#143354');
+    oceanGrad.addColorStop(0.25, '#092242');
+    oceanGrad.addColorStop(0.5, '#071b38');
+    oceanGrad.addColorStop(0.75, '#092242');
+    oceanGrad.addColorStop(1, '#183758');
+    dCtx.fillStyle = oceanGrad;
+    dCtx.fillRect(0, 0, W, H);
+
+    // Continental shelf cyan aura + landmasses
+    CONTINENTS.forEach((poly, idx) => {
+      drawPoly(dCtx, poly);
+      dCtx.save();
+      dCtx.shadowColor = 'rgba(45, 212, 191, 0.42)';
+      dCtx.shadowBlur = 10;
+      if (idx === 1 || idx === 13) {
+        dCtx.fillStyle = '#dce8f5'; // Polar ice
+      } else {
+        const lg = dCtx.createLinearGradient(0, H * 0.15, 0, H * 0.85);
+        lg.addColorStop(0, '#2e5d48');
+        lg.addColorStop(0.35, '#466b43');
+        lg.addColorStop(0.52, '#697848');
+        lg.addColorStop(0.72, '#2b5842');
+        lg.addColorStop(1, '#395b4e');
+        dCtx.fillStyle = lg;
+      }
+      dCtx.fill();
+      dCtx.restore();
+    });
+
+    // Subtle desert belts (Sahara / Arabia / Australian Outback)
+    dCtx.globalCompositeOperation = 'source-atop';
+    const desertGlow = (lon, lat, r) => {
+      const g = dCtx.createRadialGradient(lonX(lon), latY(lat), 2, lonX(lon), latY(lat), r);
+      g.addColorStop(0, 'rgba(186, 152, 92, 0.65)');
+      g.addColorStop(1, 'rgba(186, 152, 92, 0)');
+      dCtx.fillStyle = g;
+      dCtx.fillRect(0, 0, W, H);
+    };
+    desertGlow(12, 23, 62); // Sahara
+    desertGlow(46, 23, 35); // Arabia
+    desertGlow(133, -24, 34); // Outback
+    dCtx.globalCompositeOperation = 'source-over';
+
+    // B. Night City Lights + Land Mask Texture (R=LandMask, G/B=Lights)
+    const nightCanvas = document.createElement('canvas');
+    nightCanvas.width = W; nightCanvas.height = H;
+    const nCtx = nightCanvas.getContext('2d');
+    nCtx.fillStyle = '#000000';
+    nCtx.fillRect(0, 0, W, H);
+
+    // Encode land mask in subtle dark blue/red channel
+    CONTINENTS.forEach(poly => {
+      drawPoly(nCtx, poly);
+      nCtx.fillStyle = 'rgba(20, 26, 40, 1)';
+      nCtx.fill();
+    });
+
+    // City light clusters
+    const scatterLights = (lon, lat, count, spread) => {
+      for (let i = 0; i < count; i++) {
+        const a = (i * 137.5) % (Math.PI * 2);
+        const r = ((i * 29) % 100) / 100 * spread;
+        const x = lonX(lon + Math.cos(a) * r * 1.4);
+        const y = latY(lat + Math.sin(a) * r);
+        const rad = 1.5 + ((i * 7) % 3);
+        const g = nCtx.createRadialGradient(x, y, 0, x, y, rad * 2.5);
+        g.addColorStop(0, 'rgba(255, 224, 150, 0.95)');
+        g.addColorStop(0.5, 'rgba(255, 165, 50, 0.45)');
+        g.addColorStop(1, 'rgba(255, 140, 0, 0)');
+        nCtx.fillStyle = g;
+        nCtx.beginPath();
+        nCtx.arc(x, y, rad * 2.5, 0, Math.PI * 2);
+        nCtx.fill();
+      }
+    };
+    HUBS.forEach(([lon, lat, , w]) => scatterLights(lon, lat, Math.round(18 * w), 5.5));
+    // Dense corridors (Europe, India, East China, US East)
+    scatterLights(10, 49, 28, 8);
+    scatterLights(78, 25, 32, 7.5);
+    scatterLights(116, 33, 30, 7.5);
+    scatterLights(-82, 38, 24, 7.5);
+
+    // C. Soft Drifting Cloud Texture
+    const cloudCanvas = document.createElement('canvas');
+    cloudCanvas.width = W; cloudCanvas.height = H;
+    const cCtx = cloudCanvas.getContext('2d');
+    cCtx.clearRect(0, 0, W, H);
+    let seed = 42026;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    for (let i = 0; i < 240; i++) {
+      const cx = rnd() * W;
+      const cy = rnd() * H;
+      const rx = 20 + rnd() * 68;
+      const ry = 5 + rnd() * 16;
+      const g = cCtx.createRadialGradient(cx, cy, 1, cx, cy, rx);
+      g.addColorStop(0, `rgba(255, 255, 255, ${(0.08 + rnd() * 0.16).toFixed(2)})`);
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      cCtx.save();
+      cCtx.translate(cx, cy);
+      cCtx.scale(1, ry / rx);
+      cCtx.translate(-cx, -cy);
+      cCtx.fillStyle = g;
+      cCtx.beginPath();
+      cCtx.arc(cx, cy, rx, 0, Math.PI * 2);
+      cCtx.fill();
+      cCtx.restore();
+    }
+
+    return { dayCanvas, nightCanvas, cloudCanvas };
+  }
+
+  // =========================================================================
+  // 4. WEBGL 3D EARTH RENDERER (WITH ATMOSPHERIC RAYLEIGH SCATTERING)
+  // =========================================================================
+  const globeCanvas = document.getElementById('globe-canvas');
+  const overlayCanvas = document.getElementById('overlay-canvas');
+  const starCanvas = document.getElementById('starfield-canvas');
+  const textures = createEarthTextures();
+
+  const gl = globeCanvas.getContext('webgl', { alpha: true, antialias: true });
+  let program = null, uLocs = {};
+
+  if (gl) {
+    const vsSrc = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSrc = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform vec2 uRes;
+      uniform vec2 uCenter;
+      uniform float uRadiusScale;
+      uniform float uRotY;
+      uniform float uTiltX;
+      uniform float uCloudShift;
+      uniform vec3 uSunDir;
+      uniform float uReveal;
+      uniform sampler2D uDayTex;
+      uniform sampler2D uNightTex;
+      uniform sampler2D uCloudTex;
+
+      const float PI = 3.14159265359;
+
+      mat3 rotY(float a) {
+        float c = cos(a), s = sin(a);
+        return mat3(c, 0.0, s,  0.0, 1.0, 0.0,  -s, 0.0, c);
+      }
+      mat3 rotX(float a) {
+        float c = cos(a), s = sin(a);
+        return mat3(1.0, 0.0, 0.0,  0.0, c, -s,  0.0, s, c);
+      }
+
+      void main() {
+        vec2 px = (gl_FragCoord.xy - uCenter) / (min(uRes.x, uRes.y) * uRadiusScale);
+        vec3 ro = vec3(0.0, 0.0, 2.85);
+        vec3 rd = normalize(vec3(px.x, px.y, -1.85));
+
+        float b = dot(ro, rd);
+        float c = dot(ro, ro) - 1.0;
+        float disc = b * b - c;
+
+        vec3 sunDir = normalize(uSunDir);
+
+        if (disc < 0.0) {
+          // Outer atmospheric Rayleigh glow
+          float dist = sqrt(max(0.0, dot(ro, ro) - b * b)) - 1.0;
+          float halo = exp(-dist * 11.5) * 0.65 * uReveal;
+          float sunAlign = clamp(dot(normalize(vec3(px, 0.0)), sunDir) * 0.5 + 0.6, 0.15, 1.0);
+          vec3 glowCol = mix(vec3(0.08, 0.35, 0.85), vec3(0.28, 0.78, 1.0), sunAlign);
+          gl_FragColor = vec4(glowCol * halo, halo);
+          return;
+        }
+
+        float t = -b - sqrt(disc);
+        vec3 pos = ro + rd * t;
+        vec3 n = normalize(pos);
+
+        // Rotate surface coordinates
+        vec3 pRot = rotY(-uRotY) * rotX(uTiltX) * n;
+        float lon = atan(pRot.x, pRot.z);
+        float lat = asin(clamp(pRot.y, -1.0, 1.0));
+        vec2 texUv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
+
+        vec3 dayCol = texture2D(uDayTex, texUv).rgb;
+        vec4 nightSample = texture2D(uNightTex, texUv);
+        vec4 cloud = texture2D(uCloudTex, vec2(fract(texUv.x + uCloudShift), texUv.y));
+
+        // Sun lighting & twilight terminator
+        float diff = dot(n, sunDir);
+        float dayWeight = smoothstep(-0.14, 0.22, diff);
+        float twilight = exp(-pow((diff + 0.02) * 7.0, 2.0));
+
+        // Ocean specular glint
+        float landMask = smoothstep(0.06, 0.14, nightSample.r);
+        vec3 refl = reflect(-sunDir, n);
+        float spec = pow(max(dot(refl, -rd), 0.0), 34.0) * (1.0 - landMask) * dayWeight * 0.55;
+
+        // Combine Day + Clouds + Night City Lights
+        vec3 litDay = dayCol * (0.14 + 0.96 * max(diff, 0.0)) + vec3(0.95, 0.98, 1.0) * spec;
+        litDay = mix(litDay, vec3(0.95, 0.98, 1.0) * (0.18 + 0.85 * max(diff, 0.0)), cloud.a * 0.78);
+
+        vec3 nightBase = vec3(0.015, 0.028, 0.055) + nightSample.rgb * vec3(1.1, 0.85, 0.55) * 1.45;
+        nightBase = mix(nightBase, vec3(0.02, 0.04, 0.08), cloud.a * 0.55);
+
+        vec3 surface = mix(nightBase, litDay, dayWeight);
+        surface += vec3(0.95, 0.45, 0.16) * twilight * 0.16;
+
+        // Fresnel inner atmosphere rim
+        float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 3.1);
+        vec3 rimCol = mix(vec3(0.10, 0.42, 0.92), vec3(0.35, 0.85, 1.0), clamp(diff + 0.5, 0.0, 1.0));
+        surface += rimCol * fresnel * (0.55 + 0.6 * max(diff, 0.0));
+
+        gl_FragColor = vec4(surface * uReveal, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(program, 'aPos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    function loadTex(unit, canvasEl) {
+      const tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasEl);
+      return unit;
+    }
+
+    gl.uniform1i(gl.getUniformLocation(program, 'uDayTex'), loadTex(0, textures.dayCanvas));
+    gl.uniform1i(gl.getUniformLocation(program, 'uNightTex'), loadTex(1, textures.nightCanvas));
+    gl.uniform1i(gl.getUniformLocation(program, 'uCloudTex'), loadTex(2, textures.cloudCanvas));
+
+    ['uRes','uCenter','uRadiusScale','uRotY','uTiltX','uCloudShift','uSunDir','uReveal'].forEach(n => {
+      uLocs[n] = gl.getUniformLocation(program, n);
+    });
+  }
+
+  // =========================================================================
+  // 5. 3D SPHERICAL PROJECTION FOR OVERLAY ARCS (FLIGHTS, TRADE, BEACONS)
+  // =========================================================================
+  function latLonToVec3(latDeg, lonDeg, r = 1.0) {
+    const lat = (latDeg * Math.PI) / 180;
+    const lon = (lonDeg * Math.PI) / 180;
+    return [
+      r * Math.cos(lat) * Math.sin(lon),
+      r * Math.sin(lat),
+      r * Math.cos(lat) * Math.cos(lon)
+    ];
+  }
+
+  function transformVec3(v, rotY, tiltX) {
+    // Inverse of shader's rotY(-uRotY) * rotX(uTiltX)
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    const x1 = v[0] * cy + v[2] * sy;
+    const y1 = v[1];
+    const z1 = -v[0] * sy + v[2] * cy;
+
+    const cx = Math.cos(-tiltX), sx = Math.sin(-tiltX);
+    return [
+      x1,
+      y1 * cx - z1 * sx,
+      y1 * sx + z1 * cx
+    ];
+  }
+
+  function project3DToScreen(v3, centerX, centerY, minDim, radiusScale) {
+    const roZ = 2.85;
+    const focal = 1.85;
+    const dz = roZ - v3[2];
+    if (dz <= 0.1) return null;
+    const px = (v3[0] * focal) / dz;
+    const py = (v3[1] * focal) / dz;
+    return {
+      x: centerX + px * minDim * radiusScale,
+      y: centerY - py * minDim * radiusScale,
+      z: v3[2]
+    };
+  }
+
+  // Starfield setup
+  const STARS = Array.from({ length: 240 }, (_, i) => ({
+    x: ((i * 7919) % 1000) / 1000,
+    y: ((i * 6271) % 1000) / 1000,
+    r: 0.4 + ((i * 17) % 10) / 8,
+    phase: (i * 0.61) % 6.28
+  }));
+
+  // Build SVG Forest Silhouette for Act 5
+  const forestGroup = document.getElementById('forest-trees');
+  const TREE_COUNT = 26;
+  const treeEls = [];
+  for (let i = 0; i < TREE_COUNT; i++) {
+    const x = 14 + i * 14;
+    const h = 22 + ((i * 19) % 18);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const trunk = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    trunk.setAttribute('x', x - 1.5); trunk.setAttribute('y', 64);
+    trunk.setAttribute('width', '3'); trunk.setAttribute('height', '10');
+    trunk.setAttribute('fill', '#475569');
+
+    const crown = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    crown.setAttribute('points', `${x},${64 - h} ${x - 7},64 ${x + 7},64`);
+    crown.setAttribute('fill', i % 2 === 0 ? '#10b981' : '#059669');
+    g.appendChild(trunk); g.appendChild(crown);
+    g.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    forestGroup.appendChild(g);
+    treeEls.push(g);
+  }
+
+  // =========================================================================
+  // 6. SCENE CHOREOGRAPHY & NARRATION (0.0s — 60.0s)
+  // =========================================================================
+  const ACTS = [
+    {
+      id: 1, start: 0, end: 8.5, label: 'ACT I • GENESIS',
+      caption: 'Right now, more than eight billion humans share a single spinning world in the dark.'
+    },
+    {
+      id: 2, start: 8.5, end: 18.0, label: 'ACT II • GLOBAL POPULATION',
+      tag: 'LIFE & HUMANITY', heading: 'Every Breath, Every Second',
+      caption: 'Every second, roughly four new lives begin while two come to an end—steadily reshaping humanity.'
+    },
+    {
+      id: 3, start: 18.0, end: 27.5, label: 'ACT III • THE DIGITAL WORLD',
+      tag: 'DIGITAL PULSE', heading: 'Humanity Connected at Light Speed',
+      caption: 'Across submarine cables and satellites, millions of searches, messages, and streams fire every heartbeat.'
+    },
+    {
+      id: 4, start: 27.5, end: 36.5, label: 'ACT IV • PLANETARY MOVEMENT',
+      tag: 'GLOBAL MOBILITY', heading: 'A Planet Never Still',
+      caption: 'Thousands of aircraft cross continents while cargo ships stitch every ocean together.'
+    },
+    {
+      id: 5, start: 36.5, end: 46.0, label: 'ACT V • LIVING NATURE',
+      tag: 'EARTH & ECOLOGY', heading: 'Sunlight, Oceans, and Pressure on Forests',
+      caption: 'Sunlight sweeps endlessly across oceans, even as hundreds of trees fall every second to human demand.'
+    },
+    {
+      id: 6, start: 46.0, end: 53.5, label: 'ACT VI • GLOBAL ECONOMY',
+      tag: 'CAPITAL & TRADE', heading: 'Value Flowing Across Borders',
+      caption: 'Over a million dollars in goods and services cross international borders every single second.'
+    },
+    {
+      id: 7, start: 53.5, end: 60.0, label: 'ACT VII • ONE MINUTE ON EARTH',
+      caption: 'Sixty seconds have passed. Millions of stories unfolded—and the world never stopped.'
+    }
+  ];
+
+  // =========================================================================
+  // 7. WEB AUDIO API SUBTLE DOCUMENTARY SOUND DESIGN
+  // =========================================================================
+  let audioCtx = null, masterGain = null, filterNode = null, soundOn = true;
+  let lastActId = -1, lastTickSec = -1;
+
+  function initAudio() {
+    if (audioCtx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = soundOn ? 0.20 : 0;
+    masterGain.connect(audioCtx.destination);
+
+    filterNode = audioCtx.createBiquadFilter();
+    filterNode.type = 'lowpass';
+    filterNode.frequency.value = 180;
+    filterNode.connect(masterGain);
+
+    // Warm cinematic C2 + G2 pad
+    [65.41, 98.0, 130.81].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+      osc.frequency.value = freq;
+      g.gain.value = idx === 0 ? 0.14 : 0.18;
+      osc.connect(g); g.connect(filterNode);
+      osc.start();
+    });
+  }
+
+  function playSubtleChime(freq = 523.25) {
+    if (!audioCtx || !soundOn || !isPlaying) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.exponentialRampToValueAtTime(0.16, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 2.5);
+  }
+
+  function playSoftTick() {
+    if (!audioCtx || !soundOn || !isPlaying) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(240, now + 0.03);
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+    osc.connect(g); g.connect(masterGain);
+    osc.start(now); osc.stop(now + 0.04);
+  }
+
+  // =========================================================================
+  // 8. RENDERING & SYNCHRONIZED 60s ENGINE
+  // =========================================================================
+  const els = {
+    spark: document.getElementById('genesis-spark'),
+    topHud: document.getElementById('top-hud'),
+    countdown: document.getElementById('countdown-val'),
+    actInd: document.getElementById('act-indicator'),
+    opening: document.getElementById('opening-statement'),
+    sceneHud: document.getElementById('scene-hud'),
+    chapTag: document.getElementById('chapter-tag'),
+    chapHead: document.getElementById('chapter-heading'),
+    stack: document.getElementById('metric-stack'),
+    natureCard: document.getElementById('nature-visual-card'),
+    waveBack: document.getElementById('wave-back'),
+    waveFront: document.getElementById('wave-front'),
+    finale: document.getElementById('finale-panel'),
+    finaleGrid: document.getElementById('finale-grid'),
+    caption: document.getElementById('caption-pill'),
+    progress: document.getElementById('timeline-progress'),
+    clock: document.getElementById('t-clock')
+  };
+
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function buildCards(items, twoCol = false) {
+    els.stack.className = twoCol ? 'metric-stack two-col' : 'metric-stack';
+    els.stack.innerHTML = items.map(it => `
+      <div class="metric-card" style="--accent-color:${it.color}">
+        <div class="metric-name">${it.label}</div>
+        <div class="metric-value" id="${it.id}">0</div>
+        <div class="metric-rate">${it.rate}</div>
+      </div>
+    `).join('');
+  }
+
+  function configureActUI(actId) {
+    els.natureCard.classList.remove('active');
+    if (actId === 2) {
+      buildCards([
+        { id: 'c-births', label: 'Babies Born (Est.)', rate: '~4.20 births / sec • UN WPP', color: '#34d399' },
+        { id: 'c-deaths', label: 'People Dying (Est.)', rate: '~2.02 deaths / sec • UN WPP', color: '#fb7185' },
+        { id: 'c-netpop', label: 'Net Population Growth', rate: '+2.18 people / sec • World total ~8.33B', color: '#38bdf8' }
+      ]);
+    } else if (actId === 3) {
+      buildCards([
+        { id: 'c-search', label: 'Google Searches (Est.)', rate: '~158,300 / sec', color: '#38bdf8' },
+        { id: 'c-msg', label: 'Messages Sent (Est.)', rate: '~1.74M / sec (WhatsApp + SMS)', color: '#2dd4bf' },
+        { id: 'c-email', label: 'Emails Sent (Est.)', rate: '~3.85M / sec', color: '#fbbf24' },
+        { id: 'c-video', label: 'Videos Watched (Est.)', rate: '~2.84M / sec', color: '#a78bfa' }
+      ], true);
+    } else if (actId === 4) {
+      buildCards([
+        { id: 'c-flights', label: 'Flights Taking Off (Est.)', rate: '~1.22 takeoffs / sec • ~11,500 airborne', color: '#38bdf8' },
+        { id: 'c-pax', label: 'Air Travelers Boarding', rate: '~142 passengers / sec', color: '#fbbf24' },
+        { id: 'c-ships', label: 'Maritime Cargo Corridors', rate: '~55,000+ merchant vessels at sea', color: '#2dd4bf' }
+      ]);
+    } else if (actId === 5) {
+      buildCards([
+        { id: 'c-trees', label: 'Trees Cut Down (Est.)', rate: '~475 / sec • ~15B/yr (Nature)', color: '#fb7185' },
+        { id: 'c-co2', label: 'Fossil CO₂ Emitted (Est.)', rate: '~1,208 tonnes / sec (GCP 2025)', color: '#f59e0b' }
+      ], true);
+      els.natureCard.classList.add('active');
+    } else if (actId === 6) {
+      buildCards([
+        { id: 'c-trade', label: 'Global Trade Volume (Est.)', rate: '~$1.13M / sec • UNCTAD ~$35.6T/yr', color: '#34d399' },
+        { id: 'c-gdp', label: 'Global Economic Output (Est.)', rate: '~$3.71M / sec • IMF ~$117T/yr', color: '#fbbf24' }
+      ]);
+    } else if (actId === 7) {
+      els.finaleGrid.innerHTML = [
+        ['Babies Born', fmt(RATES.births * 60), '~4.2 / sec'],
+        ['People Dying', fmt(RATES.deaths * 60), '~2.0 / sec'],
+        ['Net Pop. Growth', '+' + fmt(RATES.netPop * 60), '+2.18 / sec'],
+        ['Google Searches', fmt(RATES.searches * 60), '~158K / sec'],
+        ['Messages Sent', (RATES.messages * 60 / 1e6).toFixed(1) + 'M', '~1.74M / sec'],
+        ['Videos Watched', (RATES.videos * 60 / 1e6).toFixed(1) + 'M', '~2.84M / sec'],
+        ['Trees Cut Down', fmt(RATES.treesCut * 60), '~475 / sec'],
+        ['Global Trade Flow', '$' + (RATES.tradeUsd * 60 / 1e6).toFixed(1) + 'M', '~$1.13M / sec']
+      ].map(([lbl, val, sub]) => `
+        <div class="finale-tile">
+          <div class="f-lbl">${lbl}</div>
+          <div class="f-val">${val}</div>
+          <div class="f-sub">${sub}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    [starCanvas, globeCanvas, overlayCanvas].forEach(c => {
+      c.width = Math.floor(w * dpr);
+      c.height = Math.floor(h * dpr);
+    });
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  function renderAtTime(t) {
+    t = clamp(t, 0, DURATION);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = globeCanvas.width, h = globeCanvas.height;
+    const isMobile = window.innerWidth <= 768;
+    const minDim = Math.min(w, h);
+
+    // 1. Update Timeline & Countdown
+    els.progress.style.width = `${(t / DURATION) * 100}%`;
+    const secsInt = Math.floor(t);
+    els.clock.textContent = `00:${String(secsInt).padStart(2, '0')} / 01:00`;
+    els.countdown.textContent = (DURATION - t).toFixed(1);
+
+    if (isPlaying && secsInt !== lastTickSec && t > 2.5 && t < 59.5) {
+      lastTickSec = secsInt;
+      playSoftTick();
+    }
+
+    // 2. Act Determination
+    const act = ACTS.find(a => t >= a.start && t <= a.end) || ACTS[ACTS.length - 1];
+    if (act.id !== lastActId) {
+      lastActId = act.id;
+      els.actInd.textContent = act.label;
+      if (act.tag) {
+        els.chapTag.textContent = act.tag;
+        els.chapHead.textContent = act.heading;
+      }
+      configureActUI(act.id);
+      if (isPlaying && act.id > 1) {
+        playSubtleChime(act.id === 7 ? 659.25 : 440 + act.id * 35);
+      }
+    }
+
+    // 3. Opening Genesis Spark & Reveal
+    const reveal = clamp((t - 1.2) / 3.8, 0, 1);
+    const sparkScale = t < 1.8 ? clamp((t - 0.3) * 1.4, 0, 2.2) : Math.max(0, 2.2 - (t - 1.8) * 1.6);
+    els.spark.style.opacity = t > 0.25 && t < 3.2 ? '1' : '0';
+    els.spark.style.transform = `translate(-50%, -50%) scale(${sparkScale.toFixed(2)})`;
+
+    els.topHud.classList.toggle('visible', t >= 2.2);
+    els.opening.classList.toggle('visible', t >= 2.2 && t < 8.2);
+    els.sceneHud.classList.toggle('visible', t >= 8.5 && t < 53.5);
+    els.finale.classList.toggle('visible', t >= 53.5);
+
+    if (t >= 2.0 && t < 53.5) {
+      els.caption.textContent = act.caption;
+      els.caption.classList.add('visible');
+    } else {
+      els.caption.classList.remove('visible');
+    }
+
+    // 4. Update Live Cumulative Counters
+    const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setEl('c-births', fmt(RATES.births * t));
+    setEl('c-deaths', fmt(RATES.deaths * t));
+    setEl('c-netpop', '+' + fmt(RATES.netPop * t));
+    setEl('c-search', fmt(RATES.searches * t));
+    setEl('c-msg', fmt(RATES.messages * t));
+    setEl('c-email', fmt(RATES.emails * t));
+    setEl('c-video', fmt(RATES.videos * t));
+    setEl('c-flights', fmt(RATES.takeoffs * t));
+    setEl('c-pax', fmt(RATES.passengers * t));
+    setEl('c-ships', '55,400+ active');
+    setEl('c-trees', fmt(RATES.treesCut * t));
+    setEl('c-co2', fmt(RATES.co2Tonnes * t) + ' t');
+    setEl('c-trade', '$' + fmt(RATES.tradeUsd * t));
+    setEl('c-gdp', '$' + fmt(RATES.gdpUsd * t));
+
+    // 5. Update Act 5 Nature Graphics (Trees Disappearing + Ocean Waves)
+    if (act.id === 5) {
+      const p5 = clamp((t - 36.5) / 9.5, 0, 1);
+      const cutThreshold = Math.floor(p5 * 14);
+      treeEls.forEach((tg, i) => {
+        const gone = i < cutThreshold;
+        tg.style.opacity = gone ? '0.12' : '1';
+        tg.style.transform = gone ? 'translateY(8px) scaleY(0.3)' : 'none';
+      });
+    }
+    if (els.natureCard.classList.contains('active')) {
+      const buildWave = (amp, freq, phase, yBase) => {
+        let d = `M 0 86 `;
+        for (let x = 0; x <= 380; x += 10) {
+          const y = yBase + Math.sin(x * freq + t * phase) * amp;
+          d += `L ${x} ${y.toFixed(1)} `;
+        }
+        return d + `L 380 86 Z`;
+      };
+      els.waveBack.setAttribute('d', buildWave(5, 0.032, 2.1, 66));
+      els.waveFront.setAttribute('d', buildWave(4, 0.048, -3.0, 72));
+    }
+
+    // 6. Render Starfield
+    const sCtx = starCanvas.getContext('2d');
+    sCtx.clearRect(0, 0, w, h);
+    const starVis = clamp((t - 0.8) / 3.0, 0, 1);
+    if (starVis > 0) {
+      STARS.forEach(st => {
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + st.phase));
+        sCtx.fillStyle = `rgba(226, 232, 240, ${(tw * starVis * 0.72).toFixed(2)})`;
+        sCtx.beginPath();
+        sCtx.arc(st.x * w, st.y * h, st.r * dpr, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+    }
+
+    // 7. Compute Earth Camera Framing, Rotation & Sunlight Terminator
+    const centerX = isMobile ? w * 0.5 : (t < 8.5 || t >= 53.5 ? w * 0.5 : w * 0.62);
+    const centerY = isMobile ? (t < 8.5 || t >= 53.5 ? h * 0.44 : h * 0.34) : h * 0.50;
+    const radiusScale = isMobile ? 0.56 : lerp(0.46, 0.55, Math.sin(clamp(t / 60, 0, 1) * Math.PI));
+
+    const rotY = -0.5 + t * 0.075; // Smooth continuous Earth rotation
+    const tiltX = 0.24;
+    // During Act 5, sweep sunlight dramatically across the planet
+    const sunAngle = t >= 36.5 && t <= 46.5
+      ? lerp(-0.9, 1.4, (t - 36.5) / 10.0)
+      : -0.75 + Math.sin(t * 0.05) * 0.25;
+    const sunDir = [Math.sin(sunAngle), 0.24, Math.cos(sunAngle)];
+
+    if (gl && program) {
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(uLocs.uRes, w, h);
+      gl.uniform2f(uLocs.uCenter, centerX, h - centerY);
+      gl.uniform1f(uLocs.uRadiusScale, radiusScale);
+      gl.uniform1f(uLocs.uRotY, rotY);
+      gl.uniform1f(uLocs.uTiltX, tiltX);
+      gl.uniform1f(uLocs.uCloudShift, t * 0.004);
+      gl.uniform3f(uLocs.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
+      gl.uniform1f(uLocs.uReveal, reveal);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    // 8. 3D-Projected Overlay (Flights, Digital Pulses, Trade Beams, City Beacons)
+    const oCtx = overlayCanvas.getContext('2d');
+    oCtx.clearRect(0, 0, w, h);
+
+    if (reveal > 0.6) {
+      const showDigital = t >= 18.0 && t < 27.5;
+      const showFlights = (t >= 27.5 && t < 36.5) || t >= 53.5;
+      const showTrade   = (t >= 46.0 && t < 53.5) || t >= 53.5;
+      const showPop     = t >= 8.5 && t < 18.0;
+
+      // Draw Hub Beacons
+      HUBS.forEach(([lon, lat, , weight], idx) => {
+        const v = transformVec3(latLonToVec3(lat, lon, 1.005), rotY, tiltX);
+        if (v[2] < 0.08) return;
+        const p = project3DToScreen(v, centerX, centerY, minDim, radiusScale);
+        if (!p) return;
+
+        const pulse = 0.5 + 0.5 * Math.sin(t * 4.5 + idx);
+        const col = showDigital ? '56, 189, 248' : showTrade ? '52, 211, 153' : '251, 191, 36';
+        oCtx.fillStyle = `rgba(${col}, ${(0.45 + 0.45 * pulse).toFixed(2)})`;
+        oCtx.beginPath();
+        oCtx.arc(p.x, p.y, (2.2 + weight * 2.0) * dpr, 0, Math.PI * 2);
+        oCtx.fill();
+
+        if (showPop || showDigital) {
+          oCtx.strokeStyle = `rgba(${col}, ${(0.45 * (1 - pulse)).toFixed(2)})`;
+          oCtx.lineWidth = 1.2 * dpr;
+          oCtx.beginPath();
+          oCtx.arc(p.x, p.y, (4 + pulse * 14) * dpr, 0, Math.PI * 2);
+          oCtx.stroke();
+        }
+      });
+
+      // Helper to render great-circle 3D arcs
+      const drawArcs = (pairs, rgb, speed, showBeacon) => {
+        pairs.forEach(([iA, iB], idx) => {
+          const [lonA, latA] = HUBS[iA];
+          const [lonB, latB] = HUBS[iB];
+          const vA = latLonToVec3(latA, lonA, 1);
+          const vB = latLonToVec3(latB, lonB, 1);
+          const steps = 28;
+          const pts = [];
+
+          for (let s = 0; s <= steps; s++) {
+            const f = s / steps;
+            let x = lerp(vA[0], vB[0], f);
+            let y = lerp(vA[1], vB[1], f);
+            let z = lerp(vA[2], vB[2], f);
+            const len = Math.hypot(x, y, z) || 1;
+            const arcAlt = 1.0 + Math.sin(f * Math.PI) * 0.16;
+            const vt = transformVec3([(x / len) * arcAlt, (y / len) * arcAlt, (z / len) * arcAlt], rotY, tiltX);
+            if (vt[2] > 0.0) {
+              pts.push(project3DToScreen(vt, centerX, centerY, minDim, radiusScale));
+            } else {
+              pts.push(null);
+            }
+          }
+
+          oCtx.strokeStyle = `rgba(${rgb}, 0.36)`;
+          oCtx.lineWidth = 1.4 * dpr;
+          oCtx.beginPath();
+          let started = false;
+          pts.forEach(pt => {
+            if (!pt) { started = false; return; }
+            if (!started) { oCtx.moveTo(pt.x, pt.y); started = true; }
+            else oCtx.lineTo(pt.x, pt.y);
+          });
+          oCtx.stroke();
+
+          if (showBeacon) {
+            const prog = (t * speed + idx * 0.23) % 1.0;
+            const pIdx = Math.min(steps, Math.floor(prog * steps));
+            const bp = pts[pIdx];
+            if (bp) {
+              oCtx.fillStyle = `rgba(255, 255, 255, 0.95)`;
+              oCtx.shadowColor = `rgb(${rgb})`;
+              oCtx.shadowBlur = 10 * dpr;
+              oCtx.beginPath();
+              oCtx.arc(bp.x, bp.y, 2.8 * dpr, 0, Math.PI * 2);
+              oCtx.fill();
+              oCtx.shadowBlur = 0;
+            }
+          }
+        });
+      };
+
+      if (showDigital) drawArcs(FLIGHT_PAIRS, '56, 189, 248', 0.65, true);
+      if (showFlights) drawArcs(FLIGHT_PAIRS, '251, 191, 36', 0.32, true);
+      if (showTrade)   drawArcs(TRADE_PAIRS,  '52, 211, 153', 0.48, true);
+    }
+
+    // 9. Modulate sound filter smoothly across the 60s arc
+    if (filterNode && audioCtx) {
+      filterNode.frequency.setTargetAtTime(160 + (t / DURATION) * 320, audioCtx.currentTime, 0.15);
+    }
+  }
+
+  // =========================================================================
+  // 9. PLAYBACK LOOP & CONTROLS
+  // =========================================================================
+  let currentTime = 0;
+  let isPlaying = false;
+  let lastTs = null;
+
+  function loop(ts) {
+    if (!isPlaying) return;
+    if (lastTs === null) lastTs = ts;
+    const dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    currentTime = Math.min(DURATION, currentTime + dt);
+    renderAtTime(currentTime);
+
+    if (currentTime >= DURATION) {
+      isPlaying = false;
+      document.getElementById('btn-play').textContent = '▶ Play';
+      document.getElementById('btn-play').classList.remove('active');
+      return;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function startExperience() {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    document.getElementById('splash-screen').classList.add('hidden');
+    if (currentTime >= DURATION - 0.1) {
+      currentTime = 0;
+      lastActId = -1;
+      lastTickSec = -1;
+    }
+    isPlaying = true;
+    lastTs = null;
+    document.getElementById('btn-play').textContent = '⏸ Pause';
+    document.getElementById('btn-play').classList.add('active');
+    requestAnimationFrame(loop);
+  }
+
+  function pauseExperience() {
+    isPlaying = false;
+    lastTs = null;
+    document.getElementById('btn-play').textContent = '▶ Play';
+    document.getElementById('btn-play').classList.remove('active');
+  }
+
+  function replayExperience() {
+    currentTime = 0;
+    lastActId = -1;
+    lastTickSec = -1;
+    startExperience();
+  }
+
+  document.getElementById('btn-begin').addEventListener('click', startExperience);
+  document.getElementById('btn-finale-replay').addEventListener('click', replayExperience);
+  document.getElementById('btn-replay').addEventListener('click', replayExperience);
+  document.getElementById('btn-play').addEventListener('click', () => isPlaying ? pauseExperience() : startExperience());
+
+  document.getElementById('timeline-track').addEventListener('click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    currentTime = frac * DURATION;
+    lastActId = -1;
+    renderAtTime(currentTime);
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    initAudio();
+    soundOn = !soundOn;
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(soundOn ? 0.20 : 0, audioCtx.currentTime, 0.08);
+    }
+    e.currentTarget.classList.toggle('active', soundOn);
+    e.currentTarget.textContent = soundOn ? 'Sound On' : 'Muted';
+  });
+
+  const modal = document.getElementById('sources-modal');
+  document.getElementById('btn-sources').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btn-finale-sources').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btn-close-sources').addEventListener('click', () => modal.classList.remove('open'));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === ' ') { e.preventDefault(); isPlaying ? pauseExperience() : startExperience(); }
+  });
+
+  // Initial render frame
+  renderAtTime(0);
+})();
+</script>
+</body>
+</html>
